@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Product Analyser — Competition Crusher</title>
+  <meta name="description" content="AI-powered product label extraction, side-by-side comparison and history."/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+  <!-- Animated background -->
+  <div class="bg-canvas" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- ───── NAVBAR ───── -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="nav-icon">🔬</span>
+      <span class="nav-title">Competition Crusher</span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tab-analysis" onclick="switchPage('analysis')">
+        <span>📸</span> Analysis
+      </button>
+      <button class="nav-tab" id="tab-compare" onclick="switchPage('compare')">
+        <span>⚖️</span> Compare
+      </button>
+      <button class="nav-tab" id="tab-history" onclick="switchPage('history')">
+        <span>🕓</span> History
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-wrapper">
+
+    <!-- ══════════════════════════════════════ -->
+    <!--  PAGE 1 · ANALYSIS                   -->
+    <!-- ══════════════════════════════════════ -->
+    <section class="page active" id="page-analysis">
+      <div class="page-header">
+        <h1>Product Analysis</h1>
+        <p class="page-subtitle">Upload or capture product images — front, back &amp; side</p>
+      </div>
+
+      <div class="upload-card glass-panel">
+
+        <!-- Drop Zone -->
+        <div class="drop-zone" id="dropZone">
+          <span class="drop-icon">📦</span>
+          <p class="drop-title">Drag &amp; Drop images here</p>
+          <p class="drop-sub">Front · Back · Side — up to 10 images</p>
+          <div class="upload-actions">
+            <label class="btn btn-outline" id="browseLabel">
+              📂 Browse Files
+              <input type="file" id="fileInput" accept="image/*" multiple/>
+            </label>
+            <button class="btn btn-camera" id="cameraBtn" type="button">📷 Camera</button>
+          </div>
+        </div>
+
+        <!-- Previews -->
+        <div class="preview-strip" id="previewStrip"></div>
+
+        <!-- Actions row -->
+        <div class="action-row">
+          <button class="btn btn-ghost btn-sm" id="demoBtn" type="button">🧪 Load Demo (Cavin's)</button>
+          <button class="btn btn-primary btn-flex" id="analyseBtn" type="button" disabled>
+            <span class="btn-label">Analysis</span>
+            <div class="btn-spinner" id="analyseSpinner"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Results ── -->
+      <div class="results-area hidden" id="analysisResults">
+        <div class="brand-card glass-panel">
+          <div class="brand-info">
+            <h2 class="brand-name" id="brandName">—</h2>
+            <span class="flavor-badge" id="flavorBadge"></span>
+          </div>
+        </div>
+
+        <div class="tables-row">
+          <div class="glass-panel table-card">
+            <h3 class="card-title">🌿 Ingredients</h3>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>#</th><th>Ingredient</th></tr></thead>
+                <tbody id="ingredientsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="glass-panel table-card">
+            <h3 class="card-title">📊 Nutrition Facts</h3>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Nutrient</th><th>Per 100ml</th><th>Per 200ml</th></tr></thead>
+                <tbody id="nutritionTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel summary-card">
+          <h3 class="card-title">📝 Additional Information</h3>
+          <p class="summary-text" id="summaryText"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════ -->
+    <!--  PAGE 2 · COMPARE                    -->
+    <!-- ══════════════════════════════════════ -->
+    <section class="page hidden" id="page-compare">
+      <div class="page-header">
+        <h1>Product Comparison</h1>
+        <p class="page-subtitle">Upload images of two products for a side-by-side analysis</p>
+      </div>
+
+      <!-- Upload row -->
+      <div class="compare-upload-row">
+        <div class="glass-panel compare-half">
+          <p class="compare-label product-a-label">Product A</p>
+          <div class="drop-zone drop-zone-sm" id="dropZoneA">
+            <span class="drop-icon" style="font-size:1.8rem">📦</span>
+            <p class="drop-sub">Drag &amp; drop or browse</p>
+            <label class="btn btn-outline btn-sm">
+              📂 Browse
+              <input type="file" id="fileInputA" accept="image/*" multiple/>
+            </label>
+          </div>
+          <div class="preview-strip" id="previewStripA"></div>
+        </div>
+
+        <div class="vs-badge"><span>VS</span></div>
+
+        <div class="glass-panel compare-half">
+          <p class="compare-label product-b-label">Product B</p>
+          <div class="drop-zone drop-zone-sm" id="dropZoneB">
+            <span class="drop-icon" style="font-size:1.8rem">📦</span>
+            <p class="drop-sub">Drag &amp; drop or browse</p>
+            <label class="btn btn-outline btn-sm">
+              📂 Browse
+              <input type="file" id="fileInputB" accept="image/*" multiple/>
+            </label>
+          </div>
+          <div class="preview-strip" id="previewStripB"></div>
+        </div>
+      </div>
+
+      <div class="action-row" style="justify-content:flex-end">
+        <button class="btn btn-ghost btn-sm" id="demoCmpBtn" type="button">🧪 Demo Comparison</button>
+        <button class="btn btn-primary btn-flex" id="compareBtn" type="button" disabled>
+          <span class="btn-label">⚖️ Compare Products</span>
+          <div class="btn-spinner" id="compareSpinner"></div>
+        </button>
+      </div>
+
+      <!-- Compare Results -->
+      <div class="compare-results hidden" id="compareResults">
+        <div class="compare-header-labels">
+          <span class="cmp-header-lbl product-a-label" id="compareHeaderA">Product A</span>
+          <span class="cmp-header-lbl product-b-label" id="compareHeaderB">Product B</span>
+        </div>
+
+        <!-- Brand -->
+        <div class="glass-panel compare-section">
+          <h3 class="card-title">🏷️ Brand &amp; Flavor</h3>
+          <div class="compare-cols">
+            <div class="compare-col">
+              <p class="compare-brand" id="cmpBrandA">—</p>
+              <span class="flavor-badge" id="cmpFlavorA"></span>
+            </div>
+            <div class="compare-col">
+              <p class="compare-brand" id="cmpBrandB">—</p>
+              <span class="flavor-badge flavor-badge-b" id="cmpFlavorB"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ingredients -->
+        <div class="glass-panel compare-section">
+          <h3 class="card-title">🌿 Ingredients</h3>
+          <div class="compare-cols">
+            <div class="compare-col">
+              <table class="data-table"><thead><tr><th>#</th><th>Ingredient</th></tr></thead>
+              <tbody id="cmpIngA"></tbody></table>
+            </div>
+            <div class="compare-col">
+              <table class="data-table"><thead><tr><th>#</th><th>Ingredient</th></tr></thead>
+              <tbody id="cmpIngB"></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nutrition -->
+        <div class="glass-panel compare-section">
+          <h3 class="card-title">📊 Nutrition Facts</h3>
+          <div class="compare-cols">
+            <div class="compare-col">
+              <table class="data-table"><thead><tr><th>Nutrient</th><th>Amount</th></tr></thead>
+              <tbody id="cmpNutA"></tbody></table>
+            </div>
+            <div class="compare-col">
+              <table class="data-table"><thead><tr><th>Nutrient</th><th>Amount</th></tr></thead>
+              <tbody id="cmpNutB"></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="glass-panel compare-section">
+          <h3 class="card-title">📝 Additional Info</h3>
+          <div class="compare-cols">
+            <div class="compare-col"><p class="summary-text" id="cmpSumA"></p></div>
+            <div class="compare-col"><p class="summary-text" id="cmpSumB"></p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════ -->
+    <!--  PAGE 3 · HISTORY                    -->
+    <!-- ══════════════════════════════════════ -->
+    <section class="page hidden" id="page-history">
+      <div class="page-header">
+        <h1>Analysis History</h1>
+        <p class="page-subtitle">All past extractions &amp; comparisons — click any card to reload</p>
+      </div>
+
+      <div class="history-toolbar">
+        <input class="search-input" id="historySearch" type="text" placeholder="🔍 Search by brand or flavor…" oninput="filterHistory()"/>
+        <button class="btn btn-ghost btn-sm" onclick="clearHistory()">🗑️ Clear All</button>
+      </div>
+
+      <div class="history-grid" id="historyGrid">
+        <div class="history-empty" id="historyEmpty">
+          <span class="empty-icon">📭</span>
+          <p>No history yet. Analyse or compare products first!</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ───── CAMERA MODAL ───── -->
+  <div class="modal-overlay hidden" id="cameraModal">
+    <div class="modal glass-panel">
+      <div class="modal-header">
+        <h2>📷 Camera Capture</h2>
+        <button class="btn-close" id="closeCameraBtn">✕</button>
+      </div>
+      <div class="camera-preview-wrap">
+        <video id="cameraStream" autoplay playsinline muted></video>
+        <canvas id="captureCanvas" hidden></canvas>
+      </div>
+      <div class="camera-controls">
+        <button class="btn btn-primary" id="snapBtn">📸 Snap Photo</button>
+        <button class="btn btn-outline" id="cancelCameraBtn">Cancel</button>
+      </div>
+      <div class="camera-snaps" id="cameraSnaps"></div>
+      <button class="btn btn-primary btn-full hidden" id="useCameraBtn">✅ Use These Photos (Analysis)</button>
+    </div>
+  </div>
+
+  <!-- ───── HISTORY DETAIL MODAL ───── -->
+  <div class="modal-overlay hidden" id="historyModal">
+    <div class="modal modal-large glass-panel">
+      <div class="modal-header">
+        <h2 id="historyModalTitle">History Detail</h2>
+        <button class="btn-close" id="closeHistoryBtn">✕</button>
+      </div>
+      <div id="historyModalContent" class="history-modal-content"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
